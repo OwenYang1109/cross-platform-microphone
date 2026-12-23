@@ -28,14 +28,13 @@ public class AudioSender
     // Parameters are the target IP, port to send to(5500), and the name
     // of the input device to capture from(Microphone Array (Realtek(R) Audio)).
     public void Start(string targetIp, int targetPort, string inputDeviceName) {
-    var enumerator = new MMDeviceEnumerator();
-    var devices = enumerator.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active);
-
-    // Find device number for given name parameter
+    // Look the device up in the SAME list WaveInEvent uses, matching by name.
+    // Windows truncates these older-style names to 31 characters, so use StartsWith.
     int deviceIndex = -1;
-    for (int i = 0; i < devices.Count; i++)
+    for (int i = 0; i < WaveInEvent.DeviceCount; i++)
     {
-        if (devices[i].FriendlyName == inputDeviceName)
+        string mmeName = WaveInEvent.GetCapabilities(i).ProductName;
+        if (inputDeviceName.StartsWith(mmeName))
         {
             deviceIndex = i;
             break;
@@ -48,7 +47,7 @@ public class AudioSender
     }
 
     waveIn = new WaveInEvent();
-    waveIn.DeviceNumber = deviceIndex;
+    waveIn.DeviceNumber = deviceIndex;   
     waveIn.WaveFormat = new WaveFormat(48000, 1);
     waveIn.BufferMilliseconds = 20;
 
