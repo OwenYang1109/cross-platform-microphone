@@ -10,9 +10,9 @@ Existing tools for turning a phone into a PC microphone (WO Mic, KDE Connect, et
 
 ## Status
 
-As of now, this project is in early development and is not yet functional.
-
-Currently designing project structure and communication protocol between the desktop and mobile apps.
+Working prototype on Windows. A PC test sender streams microphone audio over
+the local network, and the desktop app exposes it as a virtual microphone.
+The iPhone app is not started (blocked on Mac access).
 
 ## Tech stack
 
@@ -27,7 +27,9 @@ Currently designing project structure and communication protocol between the des
 - [x] Desktop app: receive and play audio stream
 - [x] Desktop app: capture and send audio stream (mock sender, standing in for real phone)
 - [x] Desktop app: expose received audio as a virtual microphone device (via VB-CABLE)
-- [ ] Desktop app: user interface (MicUI)
+- [x] MicUI: basic start/stop window
+- [ ] MicUI: device selection dropdown
+- [ ] MicUI: polished interface
 - [ ] Mobile app: capture and send audio stream (blocked. requires Mac access)
 - [ ] Future: webcam, keyboard/mouse control, clipboard sync, file transfer, ...
 
