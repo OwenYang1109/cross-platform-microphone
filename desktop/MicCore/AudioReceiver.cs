@@ -15,7 +15,7 @@ namespace MicCore;
 public class AudioReceiver
 {   
     private UdpClient? receiver;
-    private WaveOutEvent? waveOut;
+    private WasapiOut? waveOut;
     private uint expectedSequenceNumber = 0;
     private bool isRunning = false;
 
@@ -26,32 +26,26 @@ public class AudioReceiver
     // output device(CABLE Input (VB-Audio Virtual Cable))
     public void Start(int port, string outputDeviceName)
     {
+        // 1. Find the device (no side effects yet).
         var enumerator = new MMDeviceEnumerator();
-        var devices = enumerator.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active);
+        MMDevice? device = enumerator.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active)
+            .FirstOrDefault(d => d.FriendlyName == outputDeviceName);
 
-        // Find device number for given name parameter
-        int deviceIndex = -1;
-        for(int i = 0; i < devices.Count; i++) {
-            if(devices[i].FriendlyName == outputDeviceName) {
-                deviceIndex = i;
-                break;
-            }
-        }
-
-        if(deviceIndex == -1) {
+        if (device == null)
+        {
             throw new ArgumentException($"Device '{outputDeviceName}' not found.");
-
         }
 
+        // 2. Claim the port (the step most likely to fail) before starting any audio.
+        receiver = new UdpClient(port);
+
+        // 3. Play into that exact device object, not an index number.
         var waveFormat = new WaveFormat(48000, 1);
         var buffer = new BufferedWaveProvider(waveFormat);
-        waveOut = new WaveOutEvent();
-        // set DeviceNumber as deviceIndex found previously
-        waveOut.DeviceNumber = deviceIndex;
+        waveOut = new WasapiOut(device, AudioClientShareMode.Shared, false, 100);
         waveOut.Init(buffer);
         waveOut.Play();
 
-        receiver = new UdpClient(port);
         isRunning = true;
 
         // Runs on a background thread so Start() doesn't block the caller
@@ -91,6 +85,7 @@ public class AudioReceiver
         isRunning = false;
         receiver?.Close();
         waveOut?.Stop();
+        waveOut?.Dispose();
     }
 
     // Intended for Input and Output Device selection menu in UI.
