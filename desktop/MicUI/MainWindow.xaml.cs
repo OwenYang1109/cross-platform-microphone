@@ -11,6 +11,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        LoadDevices();
     }
 
     private void StartStopButton_Click(object sender, RoutedEventArgs e)
@@ -23,12 +24,10 @@ public partial class MainWindow : Window
 
     private void StartReceiving()
     {
-        string? device = AudioReceiver.GetOutputDevices()
-            .FirstOrDefault(d => d.Contains("CABLE Input"));
+        string? device = DeviceComboBox.SelectedItem as string;
 
-        if (device == null)
-        {
-            StatusText.Text = "CABLE Input not found. Is VB-CABLE installed?";
+        if (device == null) {
+            StatusText.Text = "Please choose an output device";
             return;
         }
 
@@ -36,6 +35,7 @@ public partial class MainWindow : Window
         {
             receiver = new AudioReceiver();
             receiver.Start(5500, device);
+            DeviceComboBox.IsEnabled = false;
             isReceiving = true;
             StatusText.Text = "Receiving on port 5500...";
             StartStopButton.Content = "Stop Receiving";
@@ -50,6 +50,7 @@ public partial class MainWindow : Window
     {
         receiver?.Stop();
         receiver = null;
+        DeviceComboBox.IsEnabled = true;
         isReceiving = false;
         StatusText.Text = "Idle";
         StartStopButton.Content = "Start Receiving";
@@ -59,5 +60,13 @@ public partial class MainWindow : Window
     {
         receiver?.Stop();
         base.OnClosed(e);
+    }
+
+    private void LoadDevices() {
+        var devices = AudioReceiver.GetOutputDevices();
+        DeviceComboBox.ItemsSource = devices;
+
+        // pre select CABLE Input if it exists, so it works out of the box
+        DeviceComboBox.SelectedItem = devices.FirstOrDefault(d => d.Contains("CABLE Input"));
     }
 }
