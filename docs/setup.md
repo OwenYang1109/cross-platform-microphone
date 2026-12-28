@@ -34,10 +34,14 @@ All tests should pass. They open real audio devices, so a microphone must exist.
 
 ## 4. Run it
 
-1. Terminal 1: `cd desktop\MicUI`, `dotnet run`, then click **Start Receiving**.
+Start both terminals in the main `cross-platform-microphone` folder.
+
+1. Terminal 1: `cd desktop\MicUI`, `dotnet run`. In the window, check that
+   **CABLE Input** is selected, then click **Start Receiving**.
 2. Terminal 2: `cd mock-sender\MockSender`, `dotnet run` (stands in for the phone).
 3. Open Settings > System > Sound > Input, select **CABLE Output**, and talk.
    The level bar should move.
+4. Switch back to your normal microphone when you're done.
 
 ## Troubleshooting
 
