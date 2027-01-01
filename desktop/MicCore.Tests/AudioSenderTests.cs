@@ -12,8 +12,8 @@ public class AudioSenderTests {
         });
     }
     [Fact]
-    public void GetOutputDevices_ReturnsNonEmptyList() {
-        var devices = AudioReceiver.GetOutputDevices();
+    public void GetInputDevices_ReturnsNonEmptyList() {
+        var devices = AudioSender.GetInputDevices();
         Assert.NotEmpty(devices);
     }
     [Fact]
