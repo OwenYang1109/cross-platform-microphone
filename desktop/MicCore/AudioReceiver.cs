@@ -98,4 +98,19 @@ public class AudioReceiver
         var devices = enumerator.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active);
         return devices.Select(d => d.FriendlyName).ToList();
     }
+
+    /// <summary>
+    /// Returns the loudest sample in a block of 16-bit audio,
+    /// from 0.0 (silence) to 1.0 (maximum). Used to detect
+    /// packet loss by comparing the peak of the received audio
+    /// to the expected peak.
+    /// </summary>
+    public static float CalculatePeak(byte[] buffer, int offset, int count) {
+        int peak = 0;
+        for (int i = offset; i + 1 < offset + count; i += 2) {
+            int sample = Math.Abs((int)BitConverter.ToInt16(buffer, i));
+            if (sample > peak) peak = sample;
+        }
+        return peak / 32768f;
+    }
 }
